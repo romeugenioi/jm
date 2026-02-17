@@ -1,0 +1,407 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GALIAN 2026 | Core Gateway College, Inc.</title>
+    <style>
+        :root {
+            --neon-green: #39ff14;
+            --dark-green: #145a08;
+            --glass-bg: rgba(0, 0, 0, 0.8);
+            --overlay: rgba(0, 0, 0, 0.5); /* 50% opacity black */
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            color: #ffffff;
+            min-height: 100vh;
+            background: url('galimg.png') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 50% Opacity City Overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--overlay);
+            z-index: -1;
+        }
+
+        /* --- SEMI-TRANSPARENT HEADER --- */
+        header {
+            background-color: var(--overlay);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(57, 255, 20, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            backdrop-filter: blur(5px);
+        }
+
+        header h2 {
+            margin: 0;
+            color: var(--neon-green);
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* --- ANIMATED SIDE NAVIGATION --- */
+        #menu-toggle { display: none; }
+
+        .menu-btn {
+            position: fixed;
+            top: 15px; left: 20px;
+            z-index: 1001;
+            background: var(--glass-bg);
+            border: 2px solid var(--neon-green);
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--dark-green);
+            transition: all 0.3s ease;
+        }
+
+        /* Hover effect for the button */
+        .menu-btn:hover {
+            box-shadow: 0 0 25px var(--neon-green);
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        .menu-btn span {
+            display: block;
+            width: 25px; height: 3px;
+            background: var(--neon-green);
+            margin: 5px 0;
+            /* Smooth timing for the transformation */
+            transition: all 0.4s cubic-bezier(0.68, -0.6, 0.32, 1.6);
+            transform-origin: center;
+        }
+
+        /* Hover effect: bars grow slightly */
+        .menu-btn:hover span {
+            width: 28px;
+        }
+
+        /* ANIMATION: Transform 3 lines into an X */
+        #menu-toggle:checked + .menu-btn span:nth-child(1) {
+            transform: translateY(8px) rotate(45deg);
+        }
+
+        #menu-toggle:checked + .menu-btn span:nth-child(2) {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        #menu-toggle:checked + .menu-btn span:nth-child(3) {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        .side-nav {
+            position: fixed;
+            top: 0; left: -280px;
+            width: 260px; height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            transition: 0.4s ease-in-out;
+            padding-top: 100px;
+            border-right: 2px solid var(--neon-green);
+        }
+
+        .side-nav a {
+            display: block;
+            padding: 15px 30px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .side-nav a:hover { color: var(--neon-green); background: rgba(57, 255, 20, 0.1); }
+
+        #menu-toggle:checked ~ .side-nav { left: 0; }
+
+        /* --- CONTENT AREA --- */
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            margin: auto;
+            padding: 40px 20px;
+            box-sizing: border-box;
+            flex-grow: 1;
+        }
+
+        .page { display: none; animation: fadeIn 0.6s ease; }
+        #home { display: block; }
+        #home:target { display: block; }
+        #day1:target { display: block; }
+        #day2:target { display: block; }
+        #day1:target ~ #home, #day2:target ~ #home { display: none; }
+        :target ~ #home { display: none; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .hero { text-align: center; padding: 10vh 0; }
+        .hero h1 { font-size: clamp(3rem, 10vw, 6rem); color: var(--neon-green); text-shadow: 0 0 20px var(--dark-green); margin: 0; }
+        
+        .glow-btn {
+            display: inline-block;
+            margin: 10px;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            color: var(--neon-green);
+            text-decoration: none;
+            border: 3px solid var(--neon-green);
+            border-radius: 50px;
+            background: rgba(0,0,0,0.6);
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .glow-btn:hover { background: var(--neon-green); color: #000; box-shadow: 0 0 30px var(--neon-green); }
+
+        /* --- ACTIVITY GRID --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .card-link { text-decoration: none; color: inherit; }
+        .card {
+            background: rgba(10, 10, 10, 0.8);
+            border: 1px solid #333;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+        .card:hover { border-color: var(--neon-green); transform: translateY(-5px); }
+        .card img { width: 100%; height: 200px; object-fit: cover; }
+        .card-info { padding: 20px; }
+        .card-info h3 { color: var(--neon-green); margin: 0 0 10px 0; }
+
+        /* --- MODALS --- */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal:target { display: flex; }
+        .modal-content {
+            background: #111;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 2px solid var(--neon-green);
+            border-radius: 20px;
+            position: relative;
+        }
+        .close-modal {
+            position: absolute;
+            top: 20px; right: 20px;
+            color: var(--neon-green);
+            font-size: 2rem;
+            text-decoration: none;
+        }
+        .modal-img { width: 100%; height: auto; border-bottom: 2px solid var(--neon-green); }
+        .modal-text { padding: 40px; }
+        .modal-text h2 { color: var(--neon-green); }
+
+        footer { 
+            text-align: center; 
+            padding: 30px; 
+            color: #ccc; 
+            background-color: var(--overlay); 
+            border-top: 1px solid rgba(57, 255, 20, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>GALIAN 2026</h2>
+    </header>
+
+    <input type="checkbox" id="menu-toggle">
+    <label for="menu-toggle" class="menu-btn">
+        <span></span>
+        <span></span>
+        <span></span>
+    </label>
+
+    <div class="side-nav">
+        <a href="#home">Home</a>
+        <a href="#day1">Galian Day 1</a>
+        <a href="#day2">Galian Day 2</a>
+    </div>
+
+    <div class="container">
+
+        <section id="home" class="page">
+            <div class="hero">
+                <p style="letter-spacing: 5px;">CORE GATEWAY COLLEGE, INC.</p>
+                <h1>GALIAN 2026</h1>
+                <div class="btn-container">
+                    <a href="#day1" class="glow-btn">Galian Day 1</a>
+                    <a href="#day2" class="glow-btn">Galian Day 2</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="day1" class="page">
+            <h2 style="color: var(--neon-green); border-bottom: 1px solid #333; padding-bottom: 10px;">Day 1 Activities</h2>
+            <div class="grid">
+                <a href="#act1" class="card-link">
+                    <div class="card">
+                        <img src="d1.png" alt="Opening">
+                        <div class="card-info"><h3>Opening Ceremony</h3><p>Click to view details...</p></div>
+                    </div>
+                </a>
+                <a href="#act2" class="card-link">
+                    <div class="card">
+                        <img src="d2.png" alt="Products">
+                        <div class="card-info"><h3>Produktong Likha</h3><p>Click to view details...</p></div>
+                    </div>
+                </a>
+                <a href="#act3" class="card-link">
+                    <div class="card">
+                        <img src="d3.png" alt="Robotics">
+                        <div class="card-info"><h3>ROBOTIC EXPO</h3><p>Click to view details...</p></div>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section id="day2" class="page">
+            <h2 style="color: var(--neon-green); border-bottom: 1px solid #333; padding-bottom: 10px;">Day 2 Activities</h2>
+            <div class="grid">
+                <a href="#act4" class="card-link">
+                    <div class="card">
+                        <img src="d21.png" alt="Sibol">
+                        <div class="card-info"><h3>Sibol Performance</h3><p>Click to view details...</p></div>
+                    </div>
+                </a>
+                <a href="#act5" class="card-link">
+                    <div class="card">
+                        <img src="d22.png" alt="Dance">
+                        <div class="card-info"><h3>Cultural Festival Dance</h3><p>Click to view details...</p></div>
+                    </div>
+                </a>
+                <a href="#act6" class="card-link">
+                    <div class="card">
+                        <img src="d23.png" alt="Mutya">
+                        <div class="card-info"><h3>Mutya ng Bahaghari</h3><p>Click to view details...</p></div>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+    </div>
+
+    <div id="act1" class="modal">
+        <div class="modal-content">
+            <a href="#day1" class="close-modal">&times;</a>
+            <img src="fd1.png" class="modal-img">
+            <div class="modal-text">
+                <h2>The Grand Opening Ceremony</h2>
+                <p>The "Galian" tradition continues at Core Gateway College, Inc.! Despite a smaller crowd this year, the CGCIan spirit shone brightly during today's opening ceremony.
+
+President Dr. Danilo S. Vargas reminded everyone that our talents are "guiding lights" for the next generation. From the powerful performances of the SIBOL Band to the grand reveal of our Mutya ng Bahaghari candidates, Day 1 was a testament to the talent and creativity of the CGCI community.
+
+Stay tuned for more activities as CSSC President Julienne Clarisse Corpuz officially opens two days of festivities!</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="act2" class="modal">
+        <div class="modal-content">
+            <a href="#day1" class="close-modal">&times;</a>
+            <img src="fd2.png" class="modal-img">
+            <div class="modal-text">
+                <h2>Produktong Likha ng Kabataang CGCIAN</h2>
+                <p>Bridging the gap between classroom theory and real-world application, Bachelor of Science in Business Administration (BSBA) students held a high-stakes Product Pitching Presentation on February 5.
+
+The event, opened by BSBA Chairman Kyrel Padit, featured ten competitive teams evaluated by a panel of experts. Taking home the championship was “Churros de Malunggay,” which impressed the judges with a score of 93.25%. Team leader Joana Rose Sarcenia shared that their mission was to create a "miracle snack"—one that is nutritious, delicious, and budget-friendly.
+
+The podium was completed by two eco-conscious innovations: “Banabites” (1st Runner-up, 91.5%) and “SustainaBalls” (2nd Runner-up, 90.5%), both of which demonstrated how banana peels can be transformed from waste into healthy, marketable products. This presentation serves as a vital stepping stone for CGCI’s future entrepreneurs and marketing leaders.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="act3" class="modal">
+        <div class="modal-content">
+            <a href="#day1" class="close-modal">&times;</a>
+            <img src="fd3.png" class="modal-img">
+            <div class="modal-text">
+                <h2>ROBOTIC EXPO</h2>
+                <p>Success is 1% inspiration and 99% "fixing code errors!" Our BSCS and JHS students proved this during the MoBot Kit Activity held on Feb. 5.
+
+Despite the struggle with complex wirings and sensor calibrations, our young inventors successfully demonstrated obstacle-tracking and line-following robots. Special congratulations to our category champions, Team Larioza and Team Veniegas!
+
+Whether it was the "Bumblebee" or the "McQueen," every robot represented the grit and brilliance of the next generation of CGCIan tech leaders.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="act4" class="modal">
+        <div class="modal-content">
+            <a href="#day2" class="close-modal">&times;</a>
+            <img src="d21.png" class="modal-img">
+            <div class="modal-text">
+                <h2>Sibol Performance</h2>
+                <p>Exploring music and theater through artistic talents.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="act5" class="modal">
+        <div class="modal-content">
+            <a href="#day2" class="close-modal">&times;</a>
+            <img src="d22.png" class="modal-img">
+            <div class="modal-text">
+                <h2>Cultural Festival Dance</h2>
+                <p>The rhythm of the drums is still echoing in our hearts! Last February 6, the Core Gateway College, Inc. grounds transformed into a vibrant kaleidoscope of heritage and talent for the Galian 2026 Cultural Dance Festival.
+
+It wasn't just a competition; it was a powerful homecoming. From the intricate footwork of our traditional folk dances to the majestic storytelling through movement, every performance felt like a heartbeat connecting us to our ancestors. Our students didn't just dance—they breathed life into our history, proving that even in 2026, our roots run deeper than ever.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="act6" class="modal">
+        <div class="modal-content">
+            <a href="#day2" class="close-modal">&times;</a>
+            <img src="fd23.png" class="modal-img">
+            <div class="modal-text">
+                <h2>Mutya ng Bahaghari</h2>
+                <p>The lights were bright, the cheers were deafening, and the spirit of Galian 2026 reached its peak last February 6! While the rhythmic beats of the cultural dance competition moved our souls, the elegance and intelligence on display at the Mutya ng Bahaghari pageant truly stole the show.
+
+After a night of breathtaking gowns, sharp wit, and undeniable grace, we have a new queen. A huge congratulations to the Bachelor of Elementary Education (BEED) Department for taking home the crown!
+
+The BEED Legacy Continues
+The BEED representative didn't just walk the stage; she owned it. Representing the "Bahaghari" (Rainbow) with poise and purpose, she proved that beauty is most powerful when backed by a heart for service and a mind for leadership.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 Core Gateway College, Inc. | GALIAN 2026
+    </footer>
+
+</body>
+</html>
